@@ -431,10 +431,10 @@ The API creates one bucket-scoped access key with the bucket. Its secret is retu
 | `website_enabled` | no | Enables static website behavior for the bucket. |
 | `website_index` | no | Website index object key; defaults to `index.html`. |
 | `website_error` | no | Optional website error object key. |
-| `encryption_mode` | no | `none`, `sse-s2`, or platform-managed `sse-kms`. |
+| `encryption_mode` | no | `none` or StackShift-managed `sse-s2`. `sse-kms` was removed; the API rejects it with a 400. |
 | `custom_domain_id` | no | Optional active StackShift custom-domain ID. |
 
-Computed attributes include `endpoint`, `access_key_id`, `secret_access_key`, `kms_key_id`, `object_count`, `size_bytes`, `created_at`, and `updated_at`. Customers select `sse-kms`; StackShift selects and returns the platform key. The resource does not accept customer AWS credentials or an arbitrary KMS key ARN.
+Computed attributes include `endpoint`, `access_key_id`, `secret_access_key`, `object_count`, `size_bytes`, `created_at`, and `updated_at`. The `kms_key_id` attribute was removed with `sse-kms`.
 
 ### Import
 

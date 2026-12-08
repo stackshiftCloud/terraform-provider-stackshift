@@ -17,7 +17,6 @@ type Bucket struct {
 	WebsiteIndex         string    `json:"website_index"`
 	WebsiteError         string    `json:"website_error,omitempty"`
 	EncryptionMode       string    `json:"encryption_mode"`
-	KMSKeyID             string    `json:"kms_key_id,omitempty"`
 	CustomDomainID       *string   `json:"custom_domain_id,omitempty"`
 	ObjectCount          int64     `json:"object_count"`
 	SizeBytes            int64     `json:"size_bytes"`

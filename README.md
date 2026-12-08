@@ -4,7 +4,7 @@ Use this provider to manage StackShift projects, environment variables, database
 
 S2 returns a bucket secret access key only when the bucket is created. The provider marks it sensitive, but Terraform still stores it in state. Use encrypted remote state with tightly scoped access.
 
-S2 bucket settings can select `none`, StackShift-managed `sse-s2`, or platform-managed `sse-kms` encryption. The KMS key is selected by StackShift and exposed only as computed state; customers do not configure AWS credentials in this provider.
+S2 bucket settings can select `none` or StackShift-managed `sse-s2` encryption. `sse-kms` and the `kms_key_id` attribute were removed; customers do not configure AWS credentials in this provider.
 
 Hosted workload security uses two separate resources: `stackshift_workload_external_dependency` declares the exact destination an application needs, while `stackshift_workload_egress_grant` requests scoped access to it. Terraform cannot approve its own request; an authorized StackShift operator must make the security decision. Destroying a dependency disables it and revokes its active grants. Destroying a grant revokes that request while retaining its audit record.
 

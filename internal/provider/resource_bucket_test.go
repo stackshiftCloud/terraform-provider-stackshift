@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func TestBucketSchemaKeepsKMSKeyPlatformManaged(t *testing.T) {
+func TestBucketSchemaPreservesRemoteEncryptionMode(t *testing.T) {
 	t.Parallel()
 
 	var response resource.SchemaResponse
@@ -22,9 +22,8 @@ func TestBucketSchemaKeepsKMSKeyPlatformManaged(t *testing.T) {
 	if encryption.Default != nil {
 		t.Fatal("encryption_mode must preserve remote state when omitted")
 	}
-	kmsKey, ok := response.Schema.Attributes["kms_key_id"].(schema.StringAttribute)
-	if !ok || !kmsKey.Computed || kmsKey.Optional || kmsKey.Required {
-		t.Fatalf("kms_key_id = %#v", response.Schema.Attributes["kms_key_id"])
+	if _, exists := response.Schema.Attributes["kms_key_id"]; exists {
+		t.Fatal("kms_key_id must not be part of the bucket schema")
 	}
 }
 
@@ -40,7 +39,7 @@ func TestBucketSettingsRequestDefaultsOnlyUnsetCreateValues(t *testing.T) {
 	}
 }
 
-func TestBucketSettingsRequestUsesPlatformManagedKMS(t *testing.T) {
+func TestBucketSettingsRequestCarriesManagedEncryption(t *testing.T) {
 	t.Parallel()
 
 	quota := int64(20 << 30)
@@ -52,12 +51,11 @@ func TestBucketSettingsRequestUsesPlatformManagedKMS(t *testing.T) {
 		WebsiteEnabled: types.BoolValue(false),
 		WebsiteIndex:   types.StringValue("index.html"),
 		WebsiteError:   types.StringValue("error.html"),
-		EncryptionMode: types.StringValue("sse-kms"),
-		KMSKeyID:       types.StringValue("customer-key-must-not-be-sent"),
+		EncryptionMode: types.StringValue("sse-s2"),
 	}
 
 	request := model.settingsRequest()
-	if request.EncryptionMode != "sse-kms" {
+	if request.EncryptionMode != "sse-s2" {
 		t.Fatalf("encryption mode = %q", request.EncryptionMode)
 	}
 	if request.QuotaBytes == nil || *request.QuotaBytes != quota {

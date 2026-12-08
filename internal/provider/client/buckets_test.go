@@ -22,14 +22,11 @@ func TestUpdateBucketSettings(t *testing.T) {
 		if _, err := body.ReadFrom(r.Body); err != nil {
 			t.Fatal(err)
 		}
-		if bytes.Contains(body.Bytes(), []byte("kms_key_id")) {
-			t.Fatalf("request must not accept a customer-managed KMS key: %s", body.String())
-		}
 		var request UpdateBucketSettingsRequest
 		if err := json.Unmarshal(body.Bytes(), &request); err != nil {
 			t.Fatal(err)
 		}
-		if request.EncryptionMode != "sse-kms" || request.QuotaBytes == nil || *request.QuotaBytes != quota {
+		if request.EncryptionMode != "sse-s2" || request.QuotaBytes == nil || *request.QuotaBytes != quota {
 			t.Fatalf("unexpected request: %#v", request)
 		}
 		w.WriteHeader(http.StatusOK)
@@ -37,8 +34,7 @@ func TestUpdateBucketSettings(t *testing.T) {
 			"success": true,
 			"data": map[string]any{"bucket": map[string]any{
 				"id": "bucket-1", "name": "customer-uploads", "region": "global",
-				"visibility": "private", "encryption_mode": "sse-kms",
-				"kms_key_id": "arn:aws:kms:us-east-1:account:key/platform-key",
+				"visibility": "private", "encryption_mode": "sse-s2",
 			}},
 		})
 	}))
@@ -51,14 +47,14 @@ func TestUpdateBucketSettings(t *testing.T) {
 			VersioningEnabled: true,
 			QuotaBytes:        &quota,
 			WebsiteIndex:      "index.html",
-			EncryptionMode:    "sse-kms",
+			EncryptionMode:    "sse-s2",
 			CustomDomainID:    &customDomainID,
 		},
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bucket.EncryptionMode != "sse-kms" || bucket.KMSKeyID == "" {
+	if bucket.EncryptionMode != "sse-s2" {
 		t.Fatalf("bucket = %#v", bucket)
 	}
 }

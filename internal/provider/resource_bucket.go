@@ -40,7 +40,6 @@ type bucketModel struct {
 	WebsiteIndex    types.String `tfsdk:"website_index"`
 	WebsiteError    types.String `tfsdk:"website_error"`
 	EncryptionMode  types.String `tfsdk:"encryption_mode"`
-	KMSKeyID        types.String `tfsdk:"kms_key_id"`
 	CustomDomainID  types.String `tfsdk:"custom_domain_id"`
 	Endpoint        types.String `tfsdk:"endpoint"`
 	AccessKeyID     types.String `tfsdk:"access_key_id"`
@@ -106,11 +105,7 @@ func (r *bucketResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-				MarkdownDescription: "Object encryption mode: `none`, `sse-s2`, or platform-managed `sse-kms`.",
-			},
-			"kms_key_id": schema.StringAttribute{
-				Computed:            true,
-				MarkdownDescription: "StackShift-managed KMS key ARN when `encryption_mode` is `sse-kms`.",
+				MarkdownDescription: "Object encryption mode: `none` or StackShift-managed `sse-s2`.",
 			},
 			"custom_domain_id": schema.StringAttribute{
 				Optional: true, Computed: true,
@@ -236,11 +231,6 @@ func (m *bucketModel) applyBucket(bucket *client.Bucket) {
 	m.WebsiteIndex = types.StringValue(bucket.WebsiteIndex)
 	m.WebsiteError = types.StringValue(bucket.WebsiteError)
 	m.EncryptionMode = types.StringValue(bucket.EncryptionMode)
-	if bucket.KMSKeyID == "" {
-		m.KMSKeyID = types.StringNull()
-	} else {
-		m.KMSKeyID = types.StringValue(bucket.KMSKeyID)
-	}
 	m.CustomDomainID = stringValue(bucket.CustomDomainID)
 	m.Endpoint = types.StringValue(bucket.Endpoint)
 	m.ObjectCount = types.Int64Value(bucket.ObjectCount)
